@@ -3,7 +3,7 @@ Google Calendar helpers.
 
 Signs in with a Google service account whose JSON key comes from the
 GCAL_SERVICE_KEY secret. Your calendar must be shared with the service
-account's email address ("Make changes to events").
+account's email address ("Make changes and see all event details").
 
 Safety: every event written here carries a private "managedBy" tag, and only
 tagged events are ever listed, updated or deleted.
@@ -60,7 +60,7 @@ def check_calendar(service):
             "Cannot reach your calendar (HTTP %s). Check two things: (1) the "
             "CALENDAR_ID secret is the Calendar ID from Google Calendar > "
             "Settings > your calendar > Integrate calendar; (2) that calendar "
-            "is shared with %s with 'Make changes to events'.",
+            "is shared with %s with 'Make changes and see all event details'.",
             err.resp.status, service_account_email or "the service account email")
         return None
     role = _access_role(service, cal_id)
@@ -69,7 +69,7 @@ def check_calendar(service):
             "Your calendar is shared with %s as view-only, so events can't be "
             "added. In Google Calendar > Settings > your calendar > Share with "
             "specific people, change that email's permission to 'Make changes "
-            "to events'.", service_account_email or "the service account email")
+            "and see all event details'.", service_account_email or "the service account email")
         return None
     return cal_id
 

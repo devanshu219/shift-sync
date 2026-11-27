@@ -428,7 +428,7 @@ def run():
     calendar_id = gcal.check_calendar(service)
     check("Calendar shared with the robot email", bool(calendar_id),
           "" if calendar_id else f"share it with {gcal.service_account_email}, "
-          "'Make changes to events', and check CALENDAR_ID")
+          "'Make changes and see all event details', and check CALENDAR_ID")
     if not calendar_id:
         return SETUP_PROBLEM
     codes = []

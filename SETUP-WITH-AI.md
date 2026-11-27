@@ -136,9 +136,9 @@ This gives the sync permission to write to that one calendar, and nothing else.
 5. Name: `calendar-sync` → **Create and continue**. Skip the optional permission steps (**Continue**, then **Done**).
 6. Click the new service account's email in the list. Copy that email, which ends with `.iam.gserviceaccount.com`, into the notes app as "Robot email".
 7. Open the **Keys** tab → **Add key** → **Create new key** → **JSON** → **Create**. A `.json` file downloads. This key is like a password: keep it private and never post it anywhere.
-8. Go back to the calendar settings page from step 3 → **Share with specific people or groups** → **Add people and groups** → paste the robot email → set permission to **Make changes to events** → **Send**. If Google says it can't send an email to that address, that's fine.
+8. Go back to the calendar settings page from step 3 → **Share with specific people or groups** → **Add people and groups** → paste the robot email → set permission to **Make changes and see all event details** (not "See event details" — the robot must be able to add events) → **Send**. If Google says it can't send an email to that address, that's fine.
 
-✅ Check: the robot email appears in the calendar's sharing list with "Make changes to events", and they have a downloaded `.json` file.
+✅ Check: the robot email appears in the calendar's sharing list with "Make changes and see all event details", and they have a downloaded `.json` file.
 
 If Google says **"Service account key creation is disabled"**: they're using a work or school Google account. Start step 4 again with a personal @gmail.com account. The calendar from step 3 must belong to that same account, or be shared with the robot email from it.
 
@@ -232,7 +232,7 @@ Tell the person, in plain words:
 | `ESS: 'View My Schedule' link not found` or `Rogers/ESS failed …` every run | Their ESS looks different (some supervisor or manager accounts), or ESS changed. | Ask them to describe their ESS screen after login. If their schedule isn't on "View My Schedule", Rogers syncing can't read it: remove `ESS_USER` and `ESS_PIN` so only MLSE runs. If it happens once, ignore it. |
 | `Missing GitHub secret(s): …` | A required secret is missing or misnamed. | Check the names in step 7, all uppercase, exactly as written. |
 | `GCAL_SERVICE_KEY is not valid` / `not a service-account key` | The key wasn't copied completely. | Re-copy the **whole** `.json` file, from `{` to `}`, into `GCAL_SERVICE_KEY`. |
-| `Cannot reach your calendar (HTTP 404)` or `(HTTP 403)` | Wrong Calendar ID, or the calendar isn't shared with the robot email. | Re-copy the Calendar ID (step 3). Re-check the sharing from step 4.8: robot email, "Make changes to events". |
+| `Cannot reach your calendar (HTTP 404)` or `(HTTP 403)` | Wrong Calendar ID, or the calendar isn't shared with the robot email. | Re-copy the Calendar ID (step 3). Re-check the sharing from step 4.8: robot email, "Make changes and see all event details". |
 | `MLSE feed failed (… 400 …)` once in a while | MLSE refuses downloads less than 30 seconds apart. The code already waits and retries. | Nothing to do. Don't click "Run workflow" twice in a row. |
 | `MLSE calendar link … not found` every run | The sync couldn't find My Calendar > Subscribe for their account (some MLSE accounts look different). | Ask them to describe their MLSE My Calendar page. As a workaround, copy the link from **Subscribe** by hand and save it as an `MLSE_ICS_URL` secret; the sync then uses that instead. |
 | `Rogers: off-season; next ESS check at 10 or 16:00` | Normal between baseball seasons. | Nothing to do. To force a check, add `ROGERS_FORCE_CHECK` = `1`, run, then delete it. |
