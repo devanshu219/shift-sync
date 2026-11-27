@@ -87,7 +87,7 @@ def _access_role(service, cal_id):
                 raise
             entry = service.calendarList().insert(body={"id": cal_id}).execute(num_retries=RETRIES)
         return entry.get("accessRole")
-    except HttpError:
+    except Exception:  # only a hint: if Google won't say, carry on as before
         return None
 
 
