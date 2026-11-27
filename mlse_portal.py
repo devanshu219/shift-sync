@@ -86,8 +86,7 @@ _GRID_JS = """
   const DAY = /^(Sun|Mon|Tue|Wed|Thu|Fri|Sat)\s+\d{1,2}\/\d{1,2}$/;
   const norm = e => (e.textContent || '').replace(/[\s\u200b]+/g, ' ').trim();
   const dayHeaders = [...document.querySelectorAll('td,th,div,span')]
-    .filter(e => DAY.test(norm(e)) && ![...e.children].some(c => DAY.test(norm(c)))
-                 && !e.closest('tr[id^="dataRow|"]'))  // a shift row's own date, not a column
+    .filter(e => DAY.test(norm(e)) && ![...e.children].some(c => DAY.test(norm(c))))
     .map(e => ({text: norm(e), rect: e.getBoundingClientRect()}));
   const columnDate = el => {
     const box = el.getBoundingClientRect();
@@ -99,15 +98,10 @@ _GRID_JS = """
     }
     return best ? best.text : '';
   };
-  // A day's second shift has no date cell of its own (the first row's cell
-  // spans it), but every row carries the day as days since 1970 in work_dt.
-  const epochDate = r => {
-    const n = r.getAttribute('work_dt') || '';
-    return /^\d{4,6}$/.test(n) ? new Date(n * 86400000).toISOString().slice(0, 10) : '';
-  };
-  // Daily layout: shift rows carry their own date labels. (A page can also hold
-  // a separate table of dates that look like weekly column headers.)
-  const dailyLayout = rows.some(r => r.querySelector('[name="work_dt"]'));
+  // A day's second shift has no date label of its own: the first row's label
+  // spans it. Both rows carry the same day number in work_dt, so take the date
+  // from the labelled row just above when the day numbers agree.
+  let above = {day: null, date: ''};
   const out = [];
   for (const r of rows) {
     const dt = r.querySelector('[name="work_dt"]');
@@ -125,12 +119,12 @@ _GRID_JS = """
         day_headers_on_page: dayHeaders.length,
       },
     };
-    // A weekly row holds several days' shifts; its work_dt is only the week's start.
-    const starts = [...r.querySelectorAll('[fieldmappingpolicy="START_DTTM"]')]
-      .filter(s => val(s) && s.getClientRects().length);
-    const rowDate = (dt ? dt.textContent.trim() : '')
+    const day = r.getAttribute('work_dt');
+    const own = dt ? dt.textContent.trim() : '';
+    const rowDate = own
       || workDt[r.getAttribute('datarowid') || '']
-      || (starts.length > 1 || !(dailyLayout || !dayHeaders.length) ? '' : epochDate(r));
+      || (day && day === above.day ? above.date : '');
+    above = own ? {day, date: own} : (day === above.day ? above : {day: null, date: ''});
     if (rowDate) {  // one row per day: the date is in the row
       out.push({...base, date: rowDate,
         start: cell(r,'START_DTTM') || named(r, /(^|_)START(_|$)|START_?TIME/i) || times(r)[0] || '',
