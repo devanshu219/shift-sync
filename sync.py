@@ -113,6 +113,12 @@ def _as_toronto(value):
     return datetime.combine(value, dt.time.min, tzinfo=TZ)
 
 
+def _safe_err(err):
+    """Describe a download error without its URL: the feed link holds a private key."""
+    code = getattr(getattr(err, "response", None), "status_code", None)
+    return f"{type(err).__name__} {code}" if code else type(err).__name__
+
+
 def fetch_mlse_shifts(url):
     """Download and parse the MLSE feed. Raises on any failure, so a broken
     feed is never mistaken for "no shifts"."""
@@ -128,12 +134,12 @@ def fetch_mlse_shifts(url):
             break
         except Exception as err:
             last_err = err
-            log.warning("Feed attempt %d/3 failed: %s", attempt, type(err).__name__)
+            log.warning("Feed attempt %d/3 failed: %s", attempt, _safe_err(err))
             resp = None
             if attempt < 3:
                 time.sleep(35)
     if resp is None:
-        raise last_err
+        raise RuntimeError(f"download failed: {_safe_err(last_err)}") from None
     if b"BEGIN:VCALENDAR" not in resp.content[:2000]:
         raise ValueError("the feed link did not return a calendar (link wrong or expired)")
     cal = Calendar.from_ical(resp.content)
