@@ -506,6 +506,9 @@ def fmt_clock(text):
 
 def classify_emoji(detail):
     """Pick an emoji for an MLSE shift from the event/venue/department."""
+    # Before the department rule: tennis is filed under the concerts department.
+    if "tennis" in detail.get("event", "").lower():
+        return "🎾"
     dept_emoji = config.DEPARTMENT_PREFIX_EMOJI.get((detail.get("department") or "").strip()[:2])
     if dept_emoji:
         return dept_emoji
