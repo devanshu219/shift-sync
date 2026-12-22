@@ -513,7 +513,7 @@ def classify_emoji(detail):
         detail.get("event", ""), detail.get("event_code", ""), detail.get("venue", ""),
         detail.get("venue_code", ""), detail.get("department", ""), detail.get("job_class", ""),
     ]).lower()
-    if (any(k in text for k in ("marlies", "hockey", "nhl", "ahl", "leafs"))
+    if (any(k in text for k in ("marlies", "sceptres", "pwhl", "hockey", "nhl", "ahl", "leafs"))
             or re.search(r"\btml\b", text)):
         return "🏒"
     # Before the BMO rule: the Argos and rugby also play at BMO Field.
